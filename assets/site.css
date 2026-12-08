@@ -1610,3 +1610,20 @@ footer .cursor-glow { background: radial-gradient(circle, rgba(214, 150, 92, 0.1
     backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
     box-shadow: 0 10px 34px rgba(61, 42, 35, 0.14) !important;
 }
+
+/* legibility: text inside the dark tech cards */
+.tech-item .tech-description, .tech-item p { color: rgba(240, 225, 206, 0.82) !important; }
+.tech-item .tech-description strong, .tech-item p strong, .tech-item p b, .tech-item p em { color: #f3d2ac !important; font-weight: 600; }
+.tech-item .tech-tag, .tech-item .tech-tag i { color: rgba(240, 225, 206, 0.9) !important; }
+/* legibility: everything else on the dark bands (technology and contact, on every page) */
+#technology h1, #technology .page-title, #contact h1, #contact h2, #contact .page-title { color: var(--sand-100) !important; -webkit-text-fill-color: var(--sand-100); background: none; }
+#technology p, #contact p, #contact li, #contact label { color: rgba(240, 225, 206, 0.8) !important; }
+#technology p strong, #technology p a, #contact p strong, #contact p a, #contact li a { color: #f3d2ac !important; }
+#contact input, #contact textarea, #contact select { color: var(--sand-100); background: rgba(255, 240, 225, 0.06); border-color: rgba(255, 235, 215, 0.2); }
+#contact input::placeholder, #contact textarea::placeholder { color: rgba(240, 225, 206, 0.45); }
+#contact .clinic-address { color: rgba(240, 225, 206, 0.8) !important; }
+#contact .clinic-address strong { color: var(--sand-100) !important; }
+#contact .clinic-address a { color: #f3d2ac !important; }
+/* legibility: muted text darker so small labels, captions and breadcrumbs stay readable on sand */
+:root { --text-muted: #76655a; }
+.treatment-link .idx { color: var(--ember); opacity: 1; }
