@@ -306,3 +306,190 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 })();
+
+/* =====================================================================
+   EARTH & GLASS LAYER (preview, Dec 2026)
+   ===================================================================== */
+(function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+
+    ready(function () {
+        /* 1. Fluted glass over the hero orbs: each rib shows a shifted slice of what is behind it */
+        var flutedPanels = document.querySelectorAll('[data-fluted]');
+        function buildFluted() {
+            flutedPanels.forEach(function (panel) {
+                var host = panel.parentElement;
+                var hr = host.getBoundingClientRect(), pr = panel.getBoundingClientRect();
+                var ribW = window.innerWidth < 768 ? 16 : 22;
+                var n = Math.max(6, Math.round(pr.width / ribW));
+                var w = pr.width / n;
+                panel.innerHTML = '';
+                for (var i = 0; i < n; i++) {
+                    var f = document.createElement('span');
+                    f.className = 'flute';
+                    var x = (pr.left - hr.left) + i * w;
+                    var shift = w * 1.6; /* each rib bends in the scene from its right */
+                    f.style.backgroundSize = hr.width + 'px ' + hr.height + 'px';
+                    f.style.backgroundPosition = (-(x + shift)) + 'px ' + (-(pr.top - hr.top) - 6) + 'px';
+                    panel.appendChild(f);
+                }
+            });
+        }
+        if (flutedPanels.length) { buildFluted(); window.addEventListener('resize', buildFluted); }
+
+        /* 2. Portrait seen through fluted glass that settles and clears as it scrolls in */
+        document.querySelectorAll('.fluted-reveal').forEach(function (fig) {
+            var img = fig.querySelector('img'); if (!img) return;
+            function build() {
+                var W = fig.clientWidth, H = fig.clientHeight;
+                var iw = img.naturalWidth || W, ih = img.naturalHeight || H;
+                var sc = Math.max(W / iw, H / ih), bw = iw * sc, bh = ih * sc;
+                var ox = (W - bw) / 2, oy = (H - bh) / 2;
+                var n = 14, w = W / n;
+                var layer = fig.querySelector('.flute-layer') || document.createElement('div');
+                layer.className = 'flute-layer'; layer.innerHTML = '';
+                for (var i = 0; i < n; i++) {
+                    var f = document.createElement('span'); f.className = 'flute';
+                    f.style.backgroundImage = 'url("' + img.currentSrc + '")';
+                    f.style.backgroundSize = bw + 'px ' + bh + 'px';
+                    var settled = (ox - i * w) + 'px ' + oy + 'px';
+                    var bent = (ox - i * w - w * 2.2) + 'px ' + oy + 'px';
+                    f.dataset.settled = settled;
+                    f.style.backgroundPosition = fig.classList.contains('in') ? settled : bent;
+                    layer.appendChild(f);
+                }
+                fig.appendChild(layer);
+            }
+            function settle() { fig.classList.add('in'); fig.querySelectorAll('.flute').forEach(function (f) { f.style.backgroundPosition = f.dataset.settled; }); }
+            if (img.complete) build(); else img.addEventListener('load', build);
+            if (reduce || !('IntersectionObserver' in window)) { settle(); return; }
+            var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { setTimeout(settle, 250); io.disconnect(); } }); }, { threshold: 0.45 });
+            io.observe(fig);
+        });
+
+        /* 5. Blur-in reveals for headings, copy and cards */
+        var targets = document.querySelectorAll('main h4, main h2, main h3, .about-intro p, .tech-item, .service-card, .review-item-summary, .stat-item, .hero-content > *');
+        if (!targets.length) targets = document.querySelectorAll('section h4, section h2, section h3, .about-intro p, .tech-item, .service-card, .review-item-summary, .hero-content > *');
+        if (!reduce && 'IntersectionObserver' in window) {
+            var groups = new Map();
+            targets.forEach(function (el) {
+                if (el.closest('.tech-item, .service-card, .review-item-summary') && !el.matches('.tech-item, .service-card, .review-item-summary')) return;
+                var p = el.parentElement, k = groups.get(p) || 0; groups.set(p, k + 1);
+                el.style.setProperty('--d', (k * 0.12) + 's');
+                el.classList.add('blur-reveal');
+            });
+            var rio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); rio.unobserve(e.target); } }); }, { threshold: 0.15, rootMargin: '0px 0px -6% 0px' });
+            document.querySelectorAll('.blur-reveal').forEach(function (el) { rio.observe(el); });
+        }
+    });
+})();
+
+/* ---- Live layer v2: cursor glow, dot-wave mesh, moving light sweep ---- */
+(function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+    function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+    ready(function () {
+        /* Cursor-led glow: eases toward the pointer, drifts on its own on touch screens */
+        function follow(el, setter) {
+            var tx = 0.5, ty = 0.5, x = 0.5, y = 0.5, inside = false, t0 = performance.now();
+            if (fine) {
+                el.addEventListener('pointermove', function (e) { var r = el.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width; ty = (e.clientY - r.top) / r.height; inside = true; });
+                el.addEventListener('pointerleave', function () { inside = false; });
+            }
+            function tick(now) {
+                var k = (now - t0) / 1000;
+                if (!inside) { tx = 0.5 + 0.28 * Math.sin(k * 0.23); ty = 0.5 + 0.22 * Math.cos(k * 0.31); }
+                x += (tx - x) * 0.05; y += (ty - y) * 0.05;
+                setter(x, y, k);
+                requestAnimationFrame(tick);
+            }
+            if (!reduce) requestAnimationFrame(tick); else setter(0.5, 0.5, 0);
+        }
+
+        var hero = document.getElementById('hero'), atmos = hero && hero.querySelector('.hero-atmos');
+        if (hero && atmos) follow(hero, function (x, y) { atmos.style.setProperty('--cx', (x * 100).toFixed(2) + '%'); atmos.style.setProperty('--cy', (y * 100).toFixed(2) + '%'); });
+
+        /* Technology: a dot mesh rolling like fabric in wind, swelling near the cursor */
+        var tech = document.getElementById('technology');
+        if (tech) {
+            var cv = document.createElement('canvas'); cv.className = 'dot-wave'; cv.setAttribute('aria-hidden', 'true');
+            tech.insertBefore(cv, tech.firstChild);
+            var ctx = cv.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 2), W = 0, H = 0, mx = 0.75, my = 0.4, running = true;
+            function size() { W = tech.clientWidth; H = tech.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+            function draw(k) {
+                ctx.clearRect(0, 0, W, H);
+                var gap = W < 768 ? 15 : 17;
+                for (var y = 0; y < H + gap; y += gap) {
+                    for (var x = 0; x < W + gap; x += gap) {
+                        var nx = x / W, ny = y / H;
+                        var z = Math.sin(nx * 4.0 + k * 0.9 + Math.sin(ny * 3.0 + k * 0.5) * 1.6) * 0.55
+                              + Math.sin(ny * 5.5 - k * 0.7 + nx * 2.0) * 0.35;
+                        var d = Math.hypot(nx - mx, (ny - my) * (H / W));
+                        z += Math.exp(-d * d * 60) * 0.9 * Math.cos(d * 40 - k * 3);
+                        var band = 0.18 + 0.82 * Math.exp(-Math.pow((nx - 0.68 - 0.12 * Math.sin(ny * 3 + k * 0.4)) * 2.4, 2));
+                        var v = Math.max(0, (z + 1) / 2) * band;
+                        if (v < 0.08) continue;
+                        var px = x + z * 6, py = y + z * 4;
+                        ctx.fillStyle = 'rgba(222, 176, 124,' + Math.min(0.95, 0.03 + Math.pow(v, 1.6) * 1.25).toFixed(3) + ')';
+                        ctx.beginPath(); ctx.ellipse(px, py, 0.5 + v * 2.6, 0.35 + v * 1.5, 0.5, 0, 6.283); ctx.fill();
+                    }
+                }
+            }
+            size(); window.addEventListener('resize', size);
+            follow(tech, function (x, y, k) { mx = x; my = y; if (running) draw(k); });
+            if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { es.forEach(function (e) { running = e.isIntersecting; }); }).observe(tech);
+            if (reduce) draw(0);
+        }
+
+        /* Contact + footer: the S-curve of light breathes and leans toward the cursor */
+        var contact = document.getElementById('contact');
+        if (contact) {
+            contact.insertAdjacentHTML('afterbegin',
+                '<svg class="light-sweep" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+                '<defs><linearGradient id="lsFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0e1ce" stop-opacity="0.18"/><stop offset="1" stop-color="#f0e1ce" stop-opacity="0"/></linearGradient>' +
+                '<filter id="lsGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>' +
+                '<filter id="lsSoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="44"/></filter></defs>' +
+                '<path class="ls-fill" fill="url(#lsFill)" filter="url(#lsSoft)"/>' +
+                '<path class="ls-line ls-a" fill="none" stroke="#f3d9b5" stroke-opacity="0.6" stroke-width="3" filter="url(#lsGlow)"/>' +
+                '<path class="ls-line ls-b" fill="none" stroke="#fff3e2" stroke-opacity="0.4" stroke-width="0.8"/>' +
+                '</svg><div class="cursor-glow" aria-hidden="true"></div>');
+            var fillP = contact.querySelector('.ls-fill'), lines = contact.querySelectorAll('.ls-line'), glow = contact.querySelector('.cursor-glow');
+            follow(contact, function (x, y, k) {
+                var a = 260 + Math.sin(k * 0.5) * 40 + (y - 0.5) * 120, b = 380 + Math.sin(k * 0.4 + 1) * 50 + (y - 0.5) * 80;
+                var cx = 560 + (x - 0.5) * 220 + Math.sin(k * 0.3) * 40, cy = 420 + Math.cos(k * 0.35) * 30;
+                var c = 'M1000 ' + a.toFixed(1) + ' C 820 ' + (a + 40).toFixed(1) + ' 720 ' + b.toFixed(1) + ' ' + cx.toFixed(1) + ' ' + cy.toFixed(1) +
+                        ' C 380 ' + (cy + 45).toFixed(1) + ' 220 ' + (cy + 100).toFixed(1) + ' 0 ' + (700 + Math.sin(k * 0.45) * 40).toFixed(1);
+                lines.forEach(function (l) { l.setAttribute('d', c); });
+                fillP.setAttribute('d', c + ' L0 0 L1000 0 Z');
+                glow.style.transform = 'translate(' + (x * contact.clientWidth - 300).toFixed(0) + 'px,' + (y * contact.clientHeight - 300).toFixed(0) + 'px)';
+            });
+        }
+        var foot = document.querySelector('footer');
+        if (foot) {
+            foot.insertAdjacentHTML('afterbegin', '<div class="cursor-glow" aria-hidden="true"></div>');
+            var fg = foot.querySelector('.cursor-glow');
+            follow(foot, function (x, y) { fg.style.transform = 'translate(' + (x * foot.clientWidth - 300).toFixed(0) + 'px,' + (y * foot.clientHeight - 300).toFixed(0) + 'px)'; });
+        }
+    });
+})();
+
+/* ---- Glass orbs v3: built as layers so light, rim and spill can each move ---- */
+(function () {
+    function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+    ready(function () {
+        document.querySelectorAll('.tech-item').forEach(function (card, i) {
+            if (card.querySelector('.glass-orbs')) return;
+            card.insertAdjacentHTML('afterbegin',
+                '<span class="edge-light" aria-hidden="true"></span>' +
+                '<span class="glass-orbs" aria-hidden="true" style="--delay:' + (i * -1.3).toFixed(1) + 's">' +
+                    '<span class="orb-spill"></span>' +
+                    '<span class="orb-sphere s1"></span>' +
+                    '<span class="orb-sphere s2"></span>' +
+                    '<span class="orb-iris"></span>' +
+                    '<span class="orb-core"></span>' +
+                '</span>');
+        });
+    });
+})();
