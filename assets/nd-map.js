@@ -69,8 +69,7 @@
             '<span class="nd-pin__halo"></span>' +
             '<svg class="nd-pin__drop" viewBox="0 0 40 52" aria-hidden="true"><defs><linearGradient id="ndGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8c38f"/><stop offset="0.5" stop-color="#c08a4e"/><stop offset="1" stop-color="#93511d"/></linearGradient></defs>' +
             '<path d="M20 51C20 51 3 31.5 3 19.5A17 17 0 0 1 37 19.5C37 31.5 20 51 20 51Z" fill="url(#ndGold)" stroke="#fff6ea" stroke-width="1.5"/>' +
-            '<circle cx="20" cy="19.5" r="11" fill="#fbf6ee"/>' +
-            '<path d="M20 26.2c-.3 0-.6-.1-.8-.3-2.9-2.6-5.9-5-5.9-8 0-1.9 1.4-3.3 3.2-3.3 1.4 0 2.6.8 3.5 2 .9-1.2 2.1-2 3.5-2 1.8 0 3.2 1.4 3.2 3.3 0 3-3 5.4-5.9 8-.2.2-.5.3-.8.3z" fill="#a8743f"/></svg>' +
+            '<circle cx="20" cy="19.5" r="11" fill="#fbf6ee"/><circle cx="20" cy="19.5" r="3.6" fill="#a8743f"/></svg>' +
             '<span class="nd-pin__label">Nurture Dental</span>';
         return el;
     }
