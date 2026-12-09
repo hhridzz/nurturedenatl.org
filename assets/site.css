@@ -1735,3 +1735,36 @@ main > #hero.section-padding:first-child {
                 mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,0.6) 22%, rgba(0,0,0,0.2) 45%, transparent 62%);
     }
 }
+
+/* ==========================================================================
+   CONTACT / FOOTER LIGHT SWEEP v2: drawn once, animated on the GPU only
+   ========================================================================== */
+.ls-wrap { position: absolute; inset: -6%; z-index: -1; pointer-events: none; transition: transform 1.4s var(--ease-lux); }
+.ls-layer { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform, opacity; transform: translateZ(0); }
+.ls-soft  { animation: ls-drift-a 18s ease-in-out infinite alternate, ls-breathe 7s ease-in-out infinite alternate; }
+.ls-sharp { animation: ls-drift-b 14s ease-in-out infinite alternate; }
+@keyframes ls-drift-a {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    50%  { transform: translate3d(-2.5%, 3%, 0) rotate(-2.2deg) scale(1.05); }
+    100% { transform: translate3d(2%, -2.5%, 0) rotate(1.6deg) scale(1.02); }
+}
+@keyframes ls-drift-b {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
+    50%  { transform: translate3d(-2%, 2.5%, 0) rotate(-1.8deg); }
+    100% { transform: translate3d(1.5%, -2%, 0) rotate(1.2deg); }
+}
+@keyframes ls-breathe { from { opacity: 0.75; } to { opacity: 1; } }
+/* a small spark of light travelling along the curve */
+.ls-spark { stroke-dasharray: 70 1930; stroke-dashoffset: 70; animation: ls-spark 6.5s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+@keyframes ls-spark { 0% { stroke-dashoffset: 70; opacity: 0; } 10% { opacity: 1; } 80% { opacity: 1; } 100% { stroke-dashoffset: -1000; opacity: 0; } }
+/* the glow drifts by itself; on desktop it follows the cursor instead */
+.cursor-glow { animation: glow-drift 16s ease-in-out infinite alternate; transition: transform 0.9s var(--ease-lux); left: 50%; top: 40%; margin: -300px 0 0 -300px; }
+.glow-follow .cursor-glow { animation: none; left: 0; top: 0; margin: 0; }
+@keyframes glow-drift { 0% { transform: translate3d(-25%, -10%, 0); } 50% { transform: translate3d(20%, 15%, 0); } 100% { transform: translate3d(-10%, 25%, 0); } }
+.fx-off .ls-layer, .fx-off .ls-spark, .fx-off .cursor-glow { animation-play-state: paused; }
+@media (hover: none), (max-width: 1024px) {
+    .ls-spark { animation-duration: 8s; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ls-layer, .ls-spark, .cursor-glow { animation: none; }
+}

@@ -462,34 +462,50 @@ document.addEventListener('DOMContentLoaded', function() {
             if (reduce) draw(0);
         }
 
-        /* Contact + footer: the S-curve of light breathes and leans toward the cursor */
-        var contact = document.getElementById('contact');
-        if (contact) {
-            contact.insertAdjacentHTML('afterbegin',
-                '<svg class="light-sweep" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-                '<defs><linearGradient id="lsFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0e1ce" stop-opacity="0.18"/><stop offset="1" stop-color="#f0e1ce" stop-opacity="0"/></linearGradient>' +
-                '<filter id="lsGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>' +
-                '<filter id="lsSoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="44"/></filter></defs>' +
-                '<path class="ls-fill" fill="url(#lsFill)" filter="url(#lsSoft)"/>' +
-                '<path class="ls-line ls-a" fill="none" stroke="#f3d9b5" stroke-opacity="0.6" stroke-width="3" filter="url(#lsGlow)"/>' +
-                '<path class="ls-line ls-b" fill="none" stroke="#fff3e2" stroke-opacity="0.4" stroke-width="0.8"/>' +
-                '</svg><div class="cursor-glow" aria-hidden="true"></div>');
-            var fillP = contact.querySelector('.ls-fill'), lines = contact.querySelectorAll('.ls-line'), glow = contact.querySelector('.cursor-glow');
-            follow(contact, function (x, y, k) {
-                var a = 260 + Math.sin(k * 0.5) * 40 + (y - 0.5) * 120, b = 380 + Math.sin(k * 0.4 + 1) * 50 + (y - 0.5) * 80;
-                var cx = 560 + (x - 0.5) * 220 + Math.sin(k * 0.3) * 40, cy = 420 + Math.cos(k * 0.35) * 30;
-                var c = 'M1000 ' + a.toFixed(1) + ' C 820 ' + (a + 40).toFixed(1) + ' 720 ' + b.toFixed(1) + ' ' + cx.toFixed(1) + ' ' + cy.toFixed(1) +
-                        ' C 380 ' + (cy + 45).toFixed(1) + ' 220 ' + (cy + 100).toFixed(1) + ' 0 ' + (700 + Math.sin(k * 0.45) * 40).toFixed(1);
-                lines.forEach(function (l) { l.setAttribute('d', c); });
-                fillP.setAttribute('d', c + ' L0 0 L1000 0 Z');
-                glow.style.transform = 'translate(' + (x * contact.clientWidth - 300).toFixed(0) + 'px,' + (y * contact.clientHeight - 300).toFixed(0) + 'px)';
-            });
+        /* Contact + footer: the S-curve of light. Drawn ONCE, then moved only with GPU transforms and opacity,
+           so it stays perfectly smooth on phones, even mid-scroll (nothing is redrawn per frame). */
+        var C = 'M1000 260 C 820 300 720 422 560 450 C 380 495 220 550 0 700';
+        function sweepMarkup() {
+            return '<div class="ls-wrap" aria-hidden="true">' +
+                '<svg class="ls-layer ls-soft" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMid slice">' +
+                    '<defs><linearGradient id="lsFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0e1ce" stop-opacity="0.18"/><stop offset="1" stop-color="#f0e1ce" stop-opacity="0"/></linearGradient>' +
+                    '<filter id="lsSoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="44"/></filter>' +
+                    '<filter id="lsGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter></defs>' +
+                    '<path fill="url(#lsFill)" filter="url(#lsSoft)" d="' + C + ' L0 0 L1000 0 Z"/>' +
+                    '<path fill="none" stroke="#f3d9b5" stroke-opacity="0.6" stroke-width="3" filter="url(#lsGlow)" d="' + C + '"/>' +
+                '</svg>' +
+                '<svg class="ls-layer ls-sharp" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMid slice">' +
+                    '<path fill="none" stroke="#fff3e2" stroke-opacity="0.4" stroke-width="0.8" d="' + C + '"/>' +
+                    '<path class="ls-spark" fill="none" stroke="#fff6ea" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round" pathLength="1000" d="' + C + '"/>' +
+                '</svg>' +
+            '</div><div class="cursor-glow" aria-hidden="true"></div>';
         }
+        function liveSection(sec) {
+            sec.insertAdjacentHTML('afterbegin', sweepMarkup());
+            var wrap = sec.querySelector('.ls-wrap'), glow = sec.querySelector('.cursor-glow');
+            if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { es.forEach(function (e) { sec.classList.toggle('fx-off', !e.isIntersecting); }); }, { rootMargin: '150px 0px' }).observe(sec);
+            if (fine && !reduce) {
+                /* desktop: lean toward the cursor, eased by CSS transitions (still transform-only) */
+                sec.addEventListener('pointermove', function (e) {
+                    var r = sec.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+                    wrap.style.transform = 'translate3d(' + (x * 40).toFixed(1) + 'px,' + (y * 30).toFixed(1) + 'px,0)';
+                    glow.style.transform = 'translate3d(' + (e.clientX - r.left - 300).toFixed(0) + 'px,' + (e.clientY - r.top - 300).toFixed(0) + 'px,0)';
+                    sec.classList.add('glow-follow');
+                });
+                sec.addEventListener('pointerleave', function () { wrap.style.transform = ''; sec.classList.remove('glow-follow'); glow.style.transform = ''; });
+            }
+        }
+        var contact = document.getElementById('contact');
+        if (contact) liveSection(contact);
         var foot = document.querySelector('footer');
         if (foot) {
             foot.insertAdjacentHTML('afterbegin', '<div class="cursor-glow" aria-hidden="true"></div>');
             var fg = foot.querySelector('.cursor-glow');
-            follow(foot, function (x, y) { fg.style.transform = 'translate(' + (x * foot.clientWidth - 300).toFixed(0) + 'px,' + (y * foot.clientHeight - 300).toFixed(0) + 'px)'; });
+            if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { foot.classList.toggle('fx-off', !es[0].isIntersecting); }).observe(foot);
+            if (fine && !reduce) {
+                foot.addEventListener('pointermove', function (e) { var r = foot.getBoundingClientRect(); fg.style.transform = 'translate3d(' + (e.clientX - r.left - 300).toFixed(0) + 'px,' + (e.clientY - r.top - 300).toFixed(0) + 'px,0)'; foot.classList.add('glow-follow'); });
+                foot.addEventListener('pointerleave', function () { foot.classList.remove('glow-follow'); fg.style.transform = ''; });
+            }
         }
     });
 })();
