@@ -1691,3 +1691,31 @@ main > #hero.section-padding:first-child {
     /* pause CSS loops while the page is moving */
     .is-scrolling .hero-atmos, .is-scrolling .fluted .flute, .is-scrolling .orb-sphere, .is-scrolling .orb-iris, .is-scrolling .orb-core { animation-play-state: paused !important; }
 }
+
+/* ==========================================================================
+   HERO v3: calm sand light instead of drifting dark blobs
+   ========================================================================== */
+.hero-atmos {
+    background:
+        radial-gradient(circle 300px at var(--cx) var(--cy), rgba(214, 160, 110, 0.22), rgba(214, 160, 110, 0) 70%),
+        radial-gradient(ellipse 60% 70% at 92% 88%, rgba(201, 140, 90, 0.42), rgba(201, 140, 90, 0) 70%),
+        radial-gradient(ellipse 45% 55% at 78% 30%, rgba(240, 210, 175, 0.55), rgba(240, 210, 175, 0) 70%),
+        radial-gradient(ellipse 50% 45% at 6% 4%, rgba(255, 251, 245, 0.9), rgba(255, 251, 245, 0) 70%),
+        linear-gradient(170deg, #f8f2ea 0%, var(--sand-50) 45%, var(--sand-100) 100%);
+    animation: none;
+}
+.hero-atmos::after { opacity: 0.12; }
+.hero-silk {
+    position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;
+    opacity: 0; transition: opacity 1.6s var(--ease-lux);
+    -webkit-mask-image: linear-gradient(100deg, transparent 18%, rgba(0,0,0,0.55) 42%, #000 62%);
+            mask-image: linear-gradient(100deg, transparent 18%, rgba(0,0,0,0.55) 42%, #000 62%);
+}
+.hero-silk.on { opacity: 1; }
+@media (max-width: 768px) {
+    .hero-atmos { opacity: 1; }
+    .hero-silk {
+        -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 30%, rgba(0,0,0,0.35) 52%, transparent 70%);
+                mask-image: linear-gradient(180deg, #000 0%, #000 30%, rgba(0,0,0,0.35) 52%, transparent 70%);
+    }
+}

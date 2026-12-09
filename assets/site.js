@@ -512,3 +512,69 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 })();
+
+/* ---- Hero silk: a slow, fluid flow of sand, caramel and bronze (WebGL, falls back to the CSS light) ---- */
+(function () {
+    function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+    ready(function () {
+        var cv = document.querySelector('.hero-silk'); if (!cv) return;
+        var hero = document.getElementById('hero');
+        var gl = cv.getContext('webgl', { alpha: false, antialias: false, premultipliedAlpha: false, powerPreference: 'low-power' });
+        if (!gl) return;
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var touch = !window.matchMedia('(pointer: fine)').matches;
+        var vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+        var fs = [
+            'precision mediump float;',
+            'uniform vec2 r;uniform float t;uniform vec2 m;',
+            'vec3 sand=vec3(.965,.937,.902),cream=vec3(.941,.882,.808),caramel=vec3(.851,.659,.467),bronze=vec3(.659,.455,.247),ember=vec3(.576,.318,.114);',
+            'float h(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}',
+            'void main(){',
+            '  vec2 uv=gl_FragCoord.xy/r; vec2 p=(gl_FragCoord.xy-.5*r)/min(r.x,r.y)*1.6;',
+            '  p+= (m-.5)*.25;',
+            '  float s=t*.07;',
+            '  for(int i=1;i<7;i++){float fi=float(i);',
+            '    p.x+=.55/fi*sin(fi*p.y*.9+s*1.3+.4*fi)+.15*sin(s*.7);',
+            '    p.y+=.45/fi*cos(fi*p.x*.8-s+.6*fi);}',
+            '  float f=.5+.5*sin(p.x*1.15+p.y*.85);',
+            '  float g=.5+.5*sin(p.x*.6-p.y*1.3+1.7);',
+            '  vec3 c=mix(sand,cream,smoothstep(.15,.75,f));',
+            '  c=mix(c,caramel,smoothstep(.55,1.,f*g)*.85);',
+            '  c=mix(c,bronze,smoothstep(.78,1.,f*g)*.55);',
+            '  float fold=pow(abs(sin(p.x*1.15+p.y*.85)),14.);',
+            '  c+=vec3(1.,.96,.9)*fold*.22;',
+            '  float shade=pow(1.-abs(cos(p.x*1.15+p.y*.85)),3.);',
+            '  c=mix(c,ember,shade*.08*g);',
+            '  c+= (h(gl_FragCoord.xy+fract(t))-.5)*.035;',
+            '  gl_FragColor=vec4(c,1.);',
+            '}'].join('\n');
+        function sh(type, src) { var o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return gl.getShaderParameter(o, gl.COMPILE_STATUS) ? o : null; }
+        var v = sh(gl.VERTEX_SHADER, vs), f = sh(gl.FRAGMENT_SHADER, fs); if (!v || !f) return;
+        var pr = gl.createProgram(); gl.attachShader(pr, v); gl.attachShader(pr, f); gl.linkProgram(pr);
+        if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+        gl.useProgram(pr);
+        var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        var loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+        var uR = gl.getUniformLocation(pr, 'r'), uT = gl.getUniformLocation(pr, 't'), uM = gl.getUniformLocation(pr, 'm');
+        var scale = touch ? 0.5 : 0.6; /* render soft and small, the silk has no hard edges so it upsamples cleanly */
+        function size() { var w = cv.clientWidth, h = cv.clientHeight; cv.width = Math.max(1, Math.round(w * scale)); cv.height = Math.max(1, Math.round(h * scale)); gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(uR, cv.width, cv.height); }
+        size(); window.addEventListener('resize', size);
+        var mx = .5, my = .5, tx = .5, ty = .5;
+        if (!touch) hero.addEventListener('pointermove', function (e) { var rc = hero.getBoundingClientRect(); tx = (e.clientX - rc.left) / rc.width; ty = 1 - (e.clientY - rc.top) / rc.height; });
+        var visible = true, looping = false, last = 0, t0 = performance.now() - 20000;
+        function draw(now) { mx += (tx - mx) * .03; my += (ty - my) * .03; gl.uniform1f(uT, (now - t0) / 1000); gl.uniform2f(uM, mx, my); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+        function tick(now) {
+            if (!visible || document.hidden) { looping = false; return; }
+            requestAnimationFrame(tick);
+            if (window.__fxScrolling || now - last < (touch ? 40 : 24)) return;
+            last = now; draw(now);
+        }
+        function start() { if (!looping && visible && !document.hidden && !reduce) { looping = true; requestAnimationFrame(tick); } }
+        draw(performance.now()); cv.classList.add('on');
+        if (reduce) return;
+        if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) start(); }).observe(hero);
+        document.addEventListener('visibilitychange', start);
+        start();
+    });
+})();
