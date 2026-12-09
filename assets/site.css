@@ -1661,3 +1661,11 @@ main > #hero.section-padding:first-child {
 #whatsapp-float:focus-visible { outline: 2px solid var(--bronze); outline-offset: 3px; }
 @media (max-width: 768px) { #whatsapp-float { font-size: 1.3rem; } }
 @media (prefers-reduced-motion: reduce) { #whatsapp-float, #whatsapp-float:hover { transition: none; transform: none; } }
+
+/* hero: whole headline in the live gold gradient, kept in the heading serif */
+#hero h1 .highlight.hl-gold {
+    font-family: var(--font-heading); font-style: normal; font-weight: 700;
+    font-size: 1em; letter-spacing: normal;
+    padding: 0.05em 0.12em 0.14em; margin: 0 -0.12em;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
