@@ -61,7 +61,14 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // ── REVIEWS (home shows the first few via data-limit, the reviews page shows all) ──
-    const reviewsData = []; // testimonials not published on-site (NDC advisory, Oct 2026); reviews live on Google
+    const reviewsData = [
+        { name: "Gunjan M.", stars: 5, jist: "An amazing experience with Dr. Ami. She gives the best and most genuine advice... thoroughly professional.", fullText: "It has been an amazing experience with Dr Ami in my treatment of cavities and the braces procedure. My mom too had visiting her and we are fully satisfied with the experience we’ve had. She gives the best and genuine advice on the procedures and is a through professional." },
+        { name: "Bansari S.", stars: 5, jist: "Dr. Ami is a fabulous dentist and a natural with children, making them feel completely comfortable.", fullText: "Dr Ami is a fab dentist. She’s a natural with children making them feel comfortable of the whole process by talking to them. She has always the best in mind for her patients providing latest innovations. I am very happy with services provided at the clinic and the consultants attached to the clinic." },
+        { name: "Niketha N.", stars: 5, jist: "Thank you, Dr. Ami, for taking such good care. The entire staff was friendly and caring. My smile is even brighter!", fullText: "Thank you, Dr. Ami for taking such good care of my dental procedures. The entire staff was friendly and caring. Reasonably priced and amazing work! Now my SMILE is even more brighter😁." },
+        { name: "Rohan M.", stars: 5, jist: "Changed my perspective on dental visits. The clinic is so calming, and Dr. Ami's expertise is top-notch.", fullText: "I was always hesitant about dental visits, but Dr. Ami and her team completely changed my perspective. The clinic is so modern and calming, and Dr. Ami's expertise in cosmetic dentistry gave me the smile I only dreamed of. Highly recommend!" },
+        { name: "Priya S.", stars: 5, jist: "Nurture Dental is the best! Dr. Ami is incredibly skilled and explains everything so clearly. My kids love it.", fullText: "Nurture Dental is the best! Dr. Ami is incredibly skilled and explains everything so clearly. My kids actually look forward to their appointments. The whole team is fantastic and makes you feel like family." },
+        { name: "Sameer J.", stars: 5, jist: "From routine check-ups to complex procedures, Dr. Ami’s attention to detail is exceptional. A master of her craft.", fullText: "From routine check-ups to complex procedures, Dr. Ami’s attention to detail is exceptional. The clinic environment is very reassuring, and her team ensures you're comfortable throughout. Truly a master of her craft and I couldn't be happier with my results." }
+    ];
 
     const reviewsGrid = document.getElementById('reviewsGrid');
     const modalOverlay = document.getElementById('review-modal-overlay');
