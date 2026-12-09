@@ -1669,3 +1669,23 @@ main > #hero.section-padding:first-child {
     padding: 0.05em 0.12em 0.14em; margin: 0 -0.12em;
     -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
+
+/* ==========================================================================
+   PERFORMANCE: phones and tablets (fixes blank or half-painted sections while scrolling)
+   ========================================================================== */
+[data-aos] { will-change: auto; }
+.fx-off .hero-atmos, .fx-off .fluted .flute, .fx-off .orb-sphere, .fx-off .orb-iris, .fx-off .orb-core, .fx-off .highlight { animation-play-state: paused !important; }
+@media (hover: none), (max-width: 1024px) {
+    /* grain: static and unblended instead of a page-wide animated multiply layer */
+    body::after { animation: none; mix-blend-mode: normal; inset: 0; width: 100%; height: 100%; opacity: 0.07; }
+    .hero-atmos::after, #technology::after, #contact::after, footer::before { mix-blend-mode: normal; }
+    /* glass without live background blur (looks the same over these flat backgrounds, far cheaper to paint) */
+    .contact-card { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(255, 240, 225, 0.08) !important; }
+    .tech-item { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    .service-card, .review-item-summary { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(255, 250, 244, 0.72) !important; }
+    .btn-secondary { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 255, 255, 0.4); }
+    /* soft colour pools: already radial gradients, the extra blur only costs paint time */
+    #services::before, #reviews::before, .cursor-glow { filter: none; }
+    /* pause CSS loops while the page is moving */
+    .is-scrolling .hero-atmos, .is-scrolling .fluted .flute, .is-scrolling .orb-sphere, .is-scrolling .orb-iris, .is-scrolling .orb-core { animation-play-state: paused !important; }
+}

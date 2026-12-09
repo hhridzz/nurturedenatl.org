@@ -398,14 +398,33 @@ document.addEventListener('DOMContentLoaded', function() {
                 el.addEventListener('pointermove', function (e) { var r = el.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width; ty = (e.clientY - r.top) / r.height; inside = true; });
                 el.addEventListener('pointerleave', function () { inside = false; });
             }
+            /* only animate while this section is on screen, the tab is visible and (on touch) the page isn't mid-scroll */
+            var visible = true, looping = false, last = 0;
             function tick(now) {
+                if (!visible || document.hidden) { looping = false; return; }
+                requestAnimationFrame(tick);
+                if (!fine && (window.__fxScrolling || now - last < 33)) return; /* touch: ~30fps, frozen while scrolling */
+                last = now;
                 var k = (now - t0) / 1000;
                 if (!inside) { tx = 0.5 + 0.28 * Math.sin(k * 0.23); ty = 0.5 + 0.22 * Math.cos(k * 0.31); }
                 x += (tx - x) * 0.05; y += (ty - y) * 0.05;
                 setter(x, y, k);
-                requestAnimationFrame(tick);
             }
-            if (!reduce) requestAnimationFrame(tick); else setter(0.5, 0.5, 0);
+            function start() { if (!looping && visible && !document.hidden) { looping = true; requestAnimationFrame(tick); } }
+            if (reduce) { setter(0.5, 0.5, 0); return; }
+            if ('IntersectionObserver' in window) {
+                new IntersectionObserver(function (es) { es.forEach(function (e) { visible = e.isIntersecting; el.classList.toggle('fx-off', !visible); if (visible) start(); }); }, { rootMargin: '120px 0px' }).observe(el);
+            }
+            document.addEventListener('visibilitychange', start);
+            start();
+        }
+        /* touch devices: note when the page is scrolling so the live layers can pause and let the browser paint */
+        if (!fine) {
+            var st;
+            window.addEventListener('scroll', function () {
+                window.__fxScrolling = true; document.documentElement.classList.add('is-scrolling');
+                clearTimeout(st); st = setTimeout(function () { window.__fxScrolling = false; document.documentElement.classList.remove('is-scrolling'); }, 180);
+            }, { passive: true });
         }
 
         var hero = document.getElementById('hero'), atmos = hero && hero.querySelector('.hero-atmos');
