@@ -1831,3 +1831,42 @@ main > #hero.section-padding:first-child {
 }
 /* off-screen live canvases release their GPU memory entirely */
 .fx-off .dot-wave, .fx-off .hero-silk { display: none; }
+
+/* ==========================================================================
+   POLISH: shared title transition, standout consultation button, bigger tap targets, tap confirmation
+   ========================================================================== */
+.treatment-hero h1.page-title.vt-target { view-transition-name: t-title; }
+::view-transition-group(t-title) { animation-duration: 0.75s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+::view-transition-old(t-title), ::view-transition-new(t-title) { height: 100%; width: auto; object-fit: contain; }
+#review-modal-content.flip-open { transition: none !important; transform-origin: center; will-change: transform; border-radius: 18px; }
+
+/* the one gold button: the main action on the page */
+#hero .hero-buttons .btn-primary {
+    background: linear-gradient(115deg, #a8743f 0%, #d2a067 42%, #e8c38f 52%, #b9864e 70%, #a8743f 100%) !important;
+    background-size: 220% 100% !important; border-color: #b9864e !important; color: #2a1c16 !important; font-weight: 600;
+    box-shadow: 0 12px 30px rgba(147, 81, 29, 0.28), inset 0 1px 0 rgba(255, 245, 230, 0.5);
+    animation: cta-sheen 6s ease-in-out infinite;
+}
+#hero .hero-buttons .btn-primary::before { background: var(--espresso); }
+#hero .hero-buttons .btn-primary:hover { color: var(--sand-100) !important; border-color: var(--espresso) !important; }
+@keyframes cta-sheen { 0%, 60% { background-position: 100% 0; } 85%, 100% { background-position: 0 0; } }
+
+/* phones: comfortable thumb-sized targets */
+@media (hover: none), (max-width: 768px) {
+    .phone-line__number { display: inline-block; padding: 10px 8px; min-height: 48px; line-height: 28px; }
+    .footer-nav a, .footer-links a { display: inline-block; padding: 10px 8px; }
+    .arrow-link { padding: 8px 0; }
+}
+
+/* tap confirmation */
+.nd-toast {
+    position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 10001;
+    transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+    background: #f6efe6; color: var(--espresso); border: 1px solid rgba(61, 42, 35, 0.12);
+    box-shadow: 0 14px 40px rgba(61, 42, 35, 0.18); border-radius: 50px; padding: 12px 22px;
+    font-family: var(--font-body); font-size: 0.92rem; line-height: 1.4; letter-spacing: 0.01em; white-space: nowrap; max-width: calc(100vw - 32px);
+    transition: opacity 0.5s var(--ease-lux), transform 0.6s var(--ease-lux);
+}
+.nd-toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 420px) { .nd-toast { white-space: normal; text-align: center; } }
+@media (prefers-reduced-motion: reduce) { #hero .hero-buttons .btn-primary { animation: none; } .nd-toast { transition: opacity 0.2s; transform: translate(-50%, 0); } }
