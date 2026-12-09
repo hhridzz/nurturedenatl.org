@@ -1659,7 +1659,9 @@ main > #hero.section-padding:first-child {
     box-shadow: 0 14px 40px rgba(61, 42, 35, 0.24);
 }
 #whatsapp-float:focus-visible { outline: 2px solid var(--bronze); outline-offset: 3px; }
-@media (max-width: 768px) { #whatsapp-float { font-size: 1.3rem; } }
+/* tucked into the bottom-right corner, clear of the iPhone home bar */
+#whatsapp-float { bottom: calc(32px + env(safe-area-inset-bottom, 0px)); right: calc(32px + env(safe-area-inset-right, 0px)); }
+@media (max-width: 768px) { #whatsapp-float { font-size: 1.3rem; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); right: calc(22px + env(safe-area-inset-right, 0px)); } }
 @media (prefers-reduced-motion: reduce) { #whatsapp-float, #whatsapp-float:hover { transition: none; transform: none; } }
 
 /* hero: whole headline in the live gold gradient, kept in the heading serif */
