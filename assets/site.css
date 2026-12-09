@@ -1719,3 +1719,19 @@ main > #hero.section-padding:first-child {
                 mask-image: linear-gradient(180deg, #000 0%, #000 30%, rgba(0,0,0,0.35) 52%, transparent 70%);
     }
 }
+
+/* ==========================================================================
+   MOTION (GSAP) helpers + phone hero spacing
+   ========================================================================== */
+#hero h1.rv {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--rv, 1) * 140% - 40%), transparent calc(var(--rv, 1) * 140%));
+            mask-image: linear-gradient(90deg, #000 calc(var(--rv, 1) * 140% - 40%), transparent calc(var(--rv, 1) * 140%));
+}
+@media (max-width: 768px) {
+    #hero { min-height: auto; padding-top: 150px; padding-bottom: 70px; }
+    #hero .hero-content { padding-top: 0; }
+    .hero-silk {
+        -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,0.6) 22%, rgba(0,0,0,0.2) 45%, transparent 62%);
+                mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,0.6) 22%, rgba(0,0,0,0.2) 45%, transparent 62%);
+    }
+}
