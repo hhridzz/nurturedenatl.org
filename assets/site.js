@@ -467,13 +467,7 @@ document.addEventListener('DOMContentLoaded', function() {
         var C = 'M1000 260 C 820 300 720 422 560 450 C 380 495 220 550 0 700';
         function sweepMarkup() {
             return '<div class="ls-wrap" aria-hidden="true">' +
-                '<svg class="ls-layer ls-soft" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMid slice">' +
-                    '<defs><linearGradient id="lsFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0e1ce" stop-opacity="0.18"/><stop offset="1" stop-color="#f0e1ce" stop-opacity="0"/></linearGradient>' +
-                    '<filter id="lsSoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="44"/></filter>' +
-                    '<filter id="lsGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter></defs>' +
-                    '<path fill="url(#lsFill)" filter="url(#lsSoft)" d="' + C + ' L0 0 L1000 0 Z"/>' +
-                    '<path fill="none" stroke="#f3d9b5" stroke-opacity="0.6" stroke-width="3" filter="url(#lsGlow)" d="' + C + '"/>' +
-                '</svg>' +
+                '<div class="ls-layer ls-soft"></div>' +
                 '<svg class="ls-layer ls-sharp" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMid slice">' +
                     '<path fill="none" stroke="#fff3e2" stroke-opacity="0.4" stroke-width="0.8" d="' + C + '"/>' +
                     '<path class="ls-spark" fill="none" stroke="#fff6ea" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round" pathLength="1000" d="' + C + '"/>' +
