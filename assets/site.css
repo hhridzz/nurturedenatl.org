@@ -1768,3 +1768,30 @@ main > #hero.section-padding:first-child {
 @media (prefers-reduced-motion: reduce) {
     .ls-layer, .ls-spark, .cursor-glow { animation: none; }
 }
+
+/* ==========================================================================
+   LOADING SKELETONS: sand placeholder + slow left-to-right sheen (GPU transform only)
+   ========================================================================== */
+.skel-host { position: relative; }
+.skel-host img, .skel-host iframe { transition: opacity 0.7s var(--ease-lux), filter 0.9s var(--ease-lux); }
+.skel { background-color: #ece1d2 !important; overflow: hidden; }
+.skel img, .skel iframe { opacity: 0; filter: blur(8px); }
+.skel::after {
+    content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit;
+    background: linear-gradient(100deg, rgba(255, 250, 243, 0) 25%, rgba(255, 250, 243, 0.65) 50%, rgba(255, 250, 243, 0) 75%);
+    transform: translateX(-100%); will-change: transform;
+    animation: skel-sheen 1.9s cubic-bezier(0.45, 0, 0.35, 1) infinite;
+}
+.skel--dark.skel { background-color: rgba(255, 240, 225, 0.06) !important; }
+.skel--dark.skel::after { background: linear-gradient(100deg, rgba(255, 235, 215, 0) 25%, rgba(255, 235, 215, 0.10) 50%, rgba(255, 235, 215, 0) 75%); }
+/* map placeholder: a quiet pin so it reads as "map coming" */
+.skel-map.skel::before {
+    content: ''; position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -22px 0 0 -15px; z-index: 1;
+    border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 2px solid rgba(168, 116, 63, 0.45);
+}
+.skel--dark.skel-map.skel::before { border-color: rgba(201, 162, 122, 0.45); }
+@keyframes skel-sheen { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .skel::after { animation: none; transform: none; opacity: 0.4; } }
+/* gallery slides: keep the gaps between cards while loading */
+.clinic-slide.skel { background: linear-gradient(#ece1d2, #ece1d2) content-box !important; }
+.clinic-slide.skel::after { left: 15px; right: 15px; }
