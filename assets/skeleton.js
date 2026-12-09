@@ -21,7 +21,7 @@
     document.querySelectorAll('.clinic-slide img, .about-portrait img, .figure-frame img, .practice-image img, .tech-image img').forEach(function (img) { arm(img.parentElement, img, false); });
 
     /* Map: the Google map is heavy, so it only starts loading shortly before it scrolls into view */
-    document.querySelectorAll('.map-container iframe[data-src]').forEach(function (f) {
+    document.querySelectorAll('.map-container:not(.nd-map) iframe[data-src]').forEach(function (f) {
         var box = f.parentElement; box.classList.add('skel-map');
         arm(box, f, !!f.closest('#contact'));
         function go() { if (!f.src) f.src = f.dataset.src; }
