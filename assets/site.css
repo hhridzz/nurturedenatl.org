@@ -1627,3 +1627,18 @@ footer .cursor-glow { background: radial-gradient(circle, rgba(214, 150, 92, 0.1
 /* legibility: muted text darker so small labels, captions and breadcrumbs stay readable on sand */
 :root { --text-muted: #76655a; }
 .treatment-link .idx { color: var(--ember); opacity: 1; }
+
+/* seamless top: the first section runs up under the floating nav, so there is no flat band above it */
+:root { --nav-h: 100px; }
+@media (max-width: 768px) { :root { --nav-h: 80px; } }
+main > section:first-child:not(.treatment-hero) {
+    margin-top: calc(-1 * var(--nav-h)) !important;
+    padding-top: calc(170px + var(--nav-h)) !important;
+}
+@media (max-width: 768px) {
+    main > section:first-child:not(.treatment-hero) { padding-top: calc(110px + var(--nav-h)) !important; }
+}
+main > #hero.section-padding:first-child {
+    padding-top: calc(40px + var(--nav-h)) !important;
+    min-height: 100vh;
+}
