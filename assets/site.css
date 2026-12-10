@@ -1908,3 +1908,23 @@ main > #hero.section-padding:first-child {
 .nd-map .maplibregl-cooperative-gesture-screen { background: rgba(42, 28, 22, 0.55); color: #fbf6ee; font-family: var(--font-body); font-size: 1rem; }
 @media (max-width: 768px) { .nd-map { height: 400px; border-radius: 18px; } }
 @media (prefers-reduced-motion: reduce) { .nd-pin__halo { animation: none; opacity: 0.5; } }
+
+/* ==========================================================================
+   SCROLL LOCK: page only moves up and down. No sideways drift on a hard or
+   diagonal swipe, and no rubber-band edges showing the background on iOS.
+   ========================================================================== */
+html {
+    overflow-x: hidden;
+    overscroll-behavior: none;
+    touch-action: pan-y pinch-zoom;
+    width: 100%;
+}
+body {
+    overflow-x: hidden;
+    overflow-x: clip;               /* clips sideways overflow without turning body into its own scroller */
+    overscroll-behavior: none;
+    touch-action: pan-y pinch-zoom;
+    width: 100%;
+    max-width: 100%;
+    position: relative;
+}
