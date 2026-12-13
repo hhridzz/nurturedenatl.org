@@ -3,7 +3,16 @@
 // ── STATS COUNTER ──
 function animateCounter(el) {
     const target = parseFloat(el.dataset.target);
+    if (!isFinite(target)) return;
     const isDecimal = target % 1 !== 0;
+    // data-suffix keeps the final string identical to the one already in the HTML,
+    // so the counter lands on exactly what a crawler or a no-JS visitor reads.
+    const suffix = el.dataset.suffix || '';
+    const finalText = (isDecimal ? target.toFixed(1) : target.toLocaleString('en-IN')) + suffix;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        el.textContent = finalText;
+        return;
+    }
     const duration = 1800;
     const start = performance.now();
     function update(now) {
@@ -11,9 +20,9 @@ function animateCounter(el) {
         const progress = Math.min(elapsed / duration, 1);
         const eased = 1 - Math.pow(1 - progress, 3);
         const current = eased * target;
-        el.textContent = isDecimal ? current.toFixed(1) : Math.floor(current).toLocaleString();
+        el.textContent = isDecimal ? current.toFixed(1) : Math.floor(current).toLocaleString('en-IN');
         if (progress < 1) requestAnimationFrame(update);
-        else el.textContent = isDecimal ? target.toFixed(1) : target.toLocaleString() + (target >= 1000 ? '+' : target === 20 ? '+' : '');
+        else el.textContent = finalText;
     }
     requestAnimationFrame(update);
 }
@@ -86,27 +95,46 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     if (reviewsGrid && modalOverlay) {
-        const limit = parseInt(reviewsGrid.getAttribute('data-limit'), 10);
-        const visibleReviews = limit > 0 ? reviewsData.slice(0, limit) : reviewsData;
-        visibleReviews.forEach(review => {
-            const itemSummary = document.createElement('div');
-            itemSummary.classList.add('review-item-summary');
-            itemSummary.setAttribute('data-aos', 'fade-up');
-            itemSummary.innerHTML = `
-                <div class="review-quote-icon"><i class="fas fa-quote-right"></i></div>
-                <div class="review-header">
-                    <span class="reviewer-name">${review.name}</span>
-                    <div class="review-stars">${renderStars(review.stars)}</div>
-                </div>
-                <p class="review-jist">"${review.jist}"</p>
-                <button class="read-full-story-btn">Read Full Story <i class="fas fa-arrow-right"></i></button>`;
+        // The review cards now ship inside the HTML, so search engines, AI readers and
+        // anyone without JavaScript can read the reviewer, the stars and the summary.
+        // Only build them here if a page hasn't got them in its markup.
+        let cards = Array.prototype.slice.call(reviewsGrid.querySelectorAll('.review-item-summary'));
 
-            reviewsGrid.appendChild(itemSummary);
+        if (!cards.length) {
+            const limit = parseInt(reviewsGrid.getAttribute('data-limit'), 10);
+            const visibleReviews = limit > 0 ? reviewsData.slice(0, limit) : reviewsData;
+            visibleReviews.forEach(review => {
+                const itemSummary = document.createElement('div');
+                itemSummary.classList.add('review-item-summary');
+                itemSummary.setAttribute('data-aos', 'fade-up');
+                itemSummary.dataset.full = review.fullText;
+                itemSummary.innerHTML = `
+                    <div class="review-quote-icon"><i class="fas fa-quote-right"></i></div>
+                    <div class="review-header">
+                        <span class="reviewer-name">${review.name}</span>
+                        <div class="review-stars">${renderStars(review.stars)}</div>
+                    </div>
+                    <p class="review-jist">"${review.jist}"</p>
+                    <button class="read-full-story-btn">Read Full Story <i class="fas fa-arrow-right"></i></button>`;
+                reviewsGrid.appendChild(itemSummary);
+            });
+            cards = Array.prototype.slice.call(reviewsGrid.querySelectorAll('.review-item-summary'));
+        }
 
-            itemSummary.querySelector('.read-full-story-btn').addEventListener('click', () => {
-                modalReviewerName.textContent = review.name;
-                modalReviewStars.innerHTML = renderStars(review.stars);
-                modalReviewText.innerHTML = `<p>${review.fullText}</p>`;
+        // One handler path for both cases: read the card that is actually in the DOM.
+        cards.forEach(card => {
+            const btn = card.querySelector('.read-full-story-btn');
+            if (!btn) return;
+            btn.addEventListener('click', () => {
+                const nameEl = card.querySelector('.reviewer-name');
+                const starCount = card.querySelectorAll('.review-stars .fa-star').length || 5;
+                const full = card.dataset.full || (card.querySelector('.review-jist') || {}).textContent || '';
+                modalReviewerName.textContent = nameEl ? nameEl.textContent.trim() : '';
+                modalReviewStars.innerHTML = renderStars(starCount);
+                modalReviewText.textContent = '';
+                const p = document.createElement('p');
+                p.textContent = full;
+                modalReviewText.appendChild(p);
                 document.body.classList.add('modal-open');
                 modalOverlay.classList.add('visible');
             });
