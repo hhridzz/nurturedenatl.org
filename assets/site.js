@@ -4,11 +4,14 @@
 function animateCounter(el) {
     const target = parseFloat(el.dataset.target);
     if (!isFinite(target)) return;
-    const isDecimal = target % 1 !== 0;
+    // data-decimals forces a fixed number of decimal places (a 5.0 Google rating
+    // should not render as a bare "5"); otherwise decimals follow the target.
+    const decimals = el.dataset.decimals ? parseInt(el.dataset.decimals, 10) : (target % 1 !== 0 ? 1 : 0);
+    const isDecimal = decimals > 0;
     // data-suffix keeps the final string identical to the one already in the HTML,
     // so the counter lands on exactly what a crawler or a no-JS visitor reads.
     const suffix = el.dataset.suffix || '';
-    const finalText = (isDecimal ? target.toFixed(1) : target.toLocaleString('en-IN')) + suffix;
+    const finalText = (isDecimal ? target.toFixed(decimals) : target.toLocaleString('en-IN')) + suffix;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         el.textContent = finalText;
         return;
@@ -20,7 +23,7 @@ function animateCounter(el) {
         const progress = Math.min(elapsed / duration, 1);
         const eased = 1 - Math.pow(1 - progress, 3);
         const current = eased * target;
-        el.textContent = isDecimal ? current.toFixed(1) : Math.floor(current).toLocaleString('en-IN');
+        el.textContent = isDecimal ? current.toFixed(decimals) : Math.floor(current).toLocaleString('en-IN');
         if (progress < 1) requestAnimationFrame(update);
         else el.textContent = finalText;
     }
