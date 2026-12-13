@@ -27,10 +27,10 @@
     var cards = gsap.utils.toArray('.service-card, .tech-item, .t-card, .stat-item');
     cards.forEach(function (c) { c.removeAttribute('data-aos'); c.removeAttribute('data-aos-delay'); });
     if (cards.length) {
-        gsap.set(cards, { opacity: 0, y: 44 });
+        gsap.set(cards, { opacity: 0, y: 36, transition: 'none' }); /* CSS transitions would drag behind GSAP */
         ScrollTrigger.batch(cards, {
-            start: 'top 90%', once: true,
-            onEnter: function (batch) { gsap.to(batch, { opacity: 1, y: 0, stagger: 0.12, duration: 1.2, overwrite: true, clearProps: 'transform' }); }
+            start: 'top 99%', once: true,
+            onEnter: function (batch) { gsap.to(batch, { opacity: 1, y: 0, stagger: 0.07, duration: 0.8, overwrite: true, clearProps: 'transform,transition' }); }
         });
     }
 
@@ -38,13 +38,13 @@
     gsap.utils.toArray('.arrow-link svg').forEach(function (svg) {
         var strokes = svg.querySelectorAll('line, path');
         if (!strokes.length) return;
-        var tl = gsap.timeline({ scrollTrigger: { trigger: svg, start: 'top 92%', once: true } });
+        var tl = gsap.timeline({ scrollTrigger: { trigger: svg, start: 'top 99%', once: true } });
         if (window.DrawSVGPlugin) {
-            tl.from(strokes[0], { drawSVG: '0%', duration: 1.4, ease: 'power2.inOut' })
-              .from(Array.prototype.slice.call(strokes, 1), { drawSVG: '0%', duration: 0.8, ease: 'power2.out', stagger: 0.05 }, '-=0.35');
+            tl.from(strokes[0], { drawSVG: '0%', duration: 0.95, ease: 'power2.inOut' })
+              .from(Array.prototype.slice.call(strokes, 1), { drawSVG: '0%', duration: 0.55, ease: 'power2.out', stagger: 0.035 }, '-=0.23');
         }
         var label = svg.parentNode.querySelector('.arrow-link__label');
-        if (label) tl.from(label, { opacity: 0, x: -14, duration: 1 }, '-=0.7');
+        if (label) tl.from(label, { opacity: 0, x: -14, duration: 0.67 }, '-=0.47');
     });
 
     window.addEventListener('load', function () { ScrollTrigger.refresh(); });

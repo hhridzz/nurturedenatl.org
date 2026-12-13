@@ -33,10 +33,10 @@ function animateCounter(el) {
 document.addEventListener('DOMContentLoaded', function() {
     if (window.AOS) {
         AOS.init({
-            duration: 1000,
+            duration: 650,
             easing: 'ease-out-quart',
             once: true,
-            offset: 60,
+            offset: 0,
             disable: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
         });
     }
@@ -185,7 +185,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }, { threshold: 0.3 });
 
         statItems.forEach((el, i) => {
-            el.style.transitionDelay = (i * 0.1) + 's';
+            el.style.transitionDelay = (i * 0.07) + 's';
             statObserver.observe(el);
         });
     }
@@ -305,7 +305,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 entries.forEach(function (en) {
                     if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
                 });
-            }, { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
+            }, { threshold: 0 });
             revealTargets.forEach(function (el) { io.observe(el); });
         } else {
             revealTargets.forEach(function (el) { el.classList.add('in'); });
@@ -395,7 +395,7 @@ document.addEventListener('DOMContentLoaded', function() {
             function settle() { fig.classList.add('in'); fig.querySelectorAll('.flute').forEach(function (f) { f.style.backgroundPosition = f.dataset.settled; }); }
             if (img.complete) build(); else img.addEventListener('load', build);
             if (reduce || !('IntersectionObserver' in window)) { settle(); return; }
-            var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { setTimeout(settle, 250); io.disconnect(); } }); }, { threshold: 0.45 });
+            var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { setTimeout(settle, 150); io.disconnect(); } }); }, { threshold: 0.45 });
             io.observe(fig);
         });
 
@@ -405,12 +405,13 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!reduce && 'IntersectionObserver' in window) {
             var groups = new Map();
             targets.forEach(function (el) {
+                if (document.documentElement.classList.contains('gsap-on') && el.matches('.tech-item, .service-card, .stat-item')) return; /* motion.js builds these; two animations fought each other */
                 if (el.closest('.tech-item, .service-card, .review-item-summary') && !el.matches('.tech-item, .service-card, .review-item-summary')) return;
                 var p = el.parentElement, k = groups.get(p) || 0; groups.set(p, k + 1);
-                el.style.setProperty('--d', (k * 0.12) + 's');
+                el.style.setProperty('--d', (el.closest('#hero') ? k * 0.12 : Math.min(k, 3) * 0.08) + 's'); /* capped, so a long list never queues up */
                 el.classList.add('blur-reveal');
             });
-            var rio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); rio.unobserve(e.target); } }); }, { threshold: 0.15, rootMargin: '0px 0px -6% 0px' });
+            var rio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); rio.unobserve(e.target); } }); }, { threshold: 0 });
             document.querySelectorAll('.blur-reveal').forEach(function (el) { rio.observe(el); });
         }
     });
